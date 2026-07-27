@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# audios de prueba locales (usa el script de seed para subirlos a Blob)
+/seed-audios/*.mp3
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*
+!.env*.example

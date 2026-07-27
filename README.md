@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Audios Buenardos 🔊
 
-## Getting Started
+App sencilla en Next.js para escuchar audios y compartirlos directo a WhatsApp. Incluye un panel de administración (sin login de usuarios, solo contraseña de admin) para subir hasta 20 audios en MP3.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js (App Router) + TypeScript
+- Tailwind CSS (paleta de colores cálidos)
+- Font Awesome (iconos)
+- [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) para guardar los archivos MP3 y la lista de audios (no se usa base de datos)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuración local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Instala dependencias:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. Crea un Blob store en tu proyecto de Vercel (Dashboard → Storage → Create Database → Blob) y copia el token `BLOB_READ_WRITE_TOKEN`. También puedes obtenerlo corriendo `vercel env pull` si ya conectaste el proyecto.
 
-To learn more about Next.js, take a look at the following resources:
+3. Copia `.env.local.example` a `.env.local` y completa:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```
+   ADMIN_PASSWORD=tu-clave-secreta
+   BLOB_READ_WRITE_TOKEN=el-token-de-tu-blob-store
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Corre el servidor de desarrollo:
 
-## Deploy on Vercel
+   ```bash
+   npm run dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. Abre [http://localhost:3000](http://localhost:3000) para la vista pública y [http://localhost:3000/admin](http://localhost:3000/admin) para administrar audios (te pedirá `ADMIN_PASSWORD`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Subir tus primeros audios (carpeta `seed-audios/`)
+
+En vez de subirlos uno por uno desde `/admin`, puedes dejarlos listos en la carpeta [`seed-audios/`](seed-audios) y correr un script que los sube todos de una vez a Vercel Blob:
+
+1. Copia tus archivos `.mp3` dentro de `seed-audios/`.
+2. (Opcional) Copia `seed-audios/manifest.example.json` a `seed-audios/manifest.json` y define el nombre y la descripción de cada archivo, usando el nombre del archivo como llave:
+
+   ```json
+   {
+     "risa-malvada.mp3": {
+       "name": "Risa malvada",
+       "description": "Para cuando alguien cuenta un chiste malo"
+     }
+   }
+   ```
+
+   Si un archivo no aparece en el manifest, se usa el nombre del archivo como título y la descripción queda vacía (la puedes editar después desde `/admin`).
+
+3. Corre el script (necesita `BLOB_READ_WRITE_TOKEN` en `.env.local`):
+
+   ```bash
+   npm run seed
+   ```
+
+Los `.mp3` dentro de `seed-audios/` están en `.gitignore`: no se suben al repositorio, solo a Vercel Blob.
+
+## Deploy en Vercel
+
+1. Sube el repo a GitHub (o el proveedor que uses) y conéctalo en Vercel.
+2. Agrega un Blob store al proyecto (Storage → Blob) — Vercel configura `BLOB_READ_WRITE_TOKEN` automáticamente.
+3. Agrega la variable de entorno `ADMIN_PASSWORD` en Project Settings → Environment Variables.
+4. Haz deploy. La cuadrícula de audios y el panel `/admin` funcionan sin base de datos adicional.
+
+## Límites y notas
+
+- Máximo 20 audios guardados a la vez (configurable en `MAX_AUDIOS` dentro de [`lib/audios.ts`](lib/audios.ts)).
+- Por ahora solo se aceptan archivos `.mp3`.
+- El botón de compartir usa la Web Share API (con el archivo adjunto cuando el navegador lo soporta) y si no está disponible, abre un enlace de WhatsApp (`wa.me`) con el nombre, descripción y enlace del audio.
